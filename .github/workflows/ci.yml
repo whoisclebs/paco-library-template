@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/paco" && cd "$RUNNER_TEMP/paco"
           gh release download "v$PACO_VERSION" --repo pacolang/paco --pattern "$ARCHIVE" --pattern SHA256SUMS
-          grep -F "  $ARCHIVE" SHA256SUMS > expected
+          grep -F "$ARCHIVE" SHA256SUMS > expected
           if command -v sha256sum > /dev/null; then sha256sum -c expected; else shasum -a 256 -c expected; fi
           case $ARCHIVE in *.zip) 7z x -bso0 "$ARCHIVE" ;; *) tar -xzf "$ARCHIVE" ;; esac
           bin="$PWD/${ARCHIVE%.tar.gz}"
