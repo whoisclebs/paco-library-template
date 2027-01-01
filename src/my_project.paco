@@ -1,0 +1,13 @@
+module my_project;
+
+use stdlib::string;
+
+/// Returns a greeting for `name`, without the spaces around it.
+/// The error says why there is nobody to greet.
+pub fn greet(name: string) -> Result<string, string> {
+    let name = name.trim();
+    if name == "" {
+        return Err("the name is empty");
+    }
+    Ok("Hello, " + name + "!")
+}

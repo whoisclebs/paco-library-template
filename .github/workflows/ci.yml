@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Paco (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu.tar.gz }
+          - { os: macos-latest, target: aarch64-apple-darwin.tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc.zip }
+    env:
+      PACO_VERSION: 0.1.0-rc.1
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Paco
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: paco-${{ env.PACO_VERSION }}-${{ matrix.target }}
+        run: |
+          mkdir "$RUNNER_TEMP/paco" && cd "$RUNNER_TEMP/paco"
+          gh release download "v$PACO_VERSION" --repo pacolang/paco --pattern "$ARCHIVE" --pattern SHA256SUMS
+          grep -F "  $ARCHIVE" SHA256SUMS > expected
+          if command -v sha256sum > /dev/null; then sha256sum -c expected; else shasum -a 256 -c expected; fi
+          case $ARCHIVE in *.zip) 7z x -bso0 "$ARCHIVE" ;; *) tar -xzf "$ARCHIVE" ;; esac
+          bin="$PWD/${ARCHIVE%.tar.gz}"
+          bin="${bin%.zip}/bin"
+          if command -v cygpath > /dev/null; then bin=$(cygpath -w "$bin"); fi
+          echo "$bin" >> "$GITHUB_PATH"
+      - run: paco --version
+      - name: Format
+        run: |
+          git ls-files '*.paco' | xargs -n 1 paco fmt --write
+          git diff --exit-code
+      - run: paco test
+
+  # The only check the ruleset requires, so the jobs above can change freely.
+  ci:
+    name: CI
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

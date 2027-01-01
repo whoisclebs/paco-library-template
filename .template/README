@@ -1,0 +1,39 @@
+# my-project
+
+**Say in one sentence what the project does and who it is for.**
+
+[![CI](https://github.com/whoisclebs/paco-library-template/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/whoisclebs/paco-library-template/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2256A5)](LICENSE)
+
+<!-- Show it working here: a short example, an image or a recording. -->
+
+## Why
+
+<!-- The problem it solves, and how it differs from what people use today. -->
+
+## Install
+
+List it in `paco.mod` and run `paco get`:
+
+```toml
+[dependencies]
+"github.com/whoisclebs/my_project" = "v0.1.0"
+```
+
+## Use
+
+```paco
+use github.com/whoisclebs/my_project;
+
+fn main() {
+    print(my_project::greet("Ada").unwrap());
+}
+```
+
+## Contributing
+
+Start with a [good first issue](https://github.com/whoisclebs/paco-library-template/contribute) and the [contribution guide](CONTRIBUTING.md). Questions are welcome in [Discussions](https://github.com/whoisclebs/paco-library-template/discussions).
+
+## License
+
+[MIT](LICENSE)

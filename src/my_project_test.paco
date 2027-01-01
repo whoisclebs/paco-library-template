@@ -1,0 +1,13 @@
+module my_project;
+
+use stdlib::test;
+
+#[test]
+fn greets_without_the_spaces_around_the_name() {
+    test::assert_eq(greet("  Ada "), Ok("Hello, Ada!"));
+}
+
+#[test]
+fn rejects_an_empty_name() {
+    test::assert_err(greet(" "));
+}
